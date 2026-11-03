@@ -1,0 +1,23 @@
+# Solo para desarrollo local: PostgreSQL con volumen persistente.
+# Crea las bases r40 (desarrollo) y r40_test (tests).
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: r40
+      POSTGRES_PASSWORD: r40
+      POSTGRES_DB: r40
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U r40 -d r40"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
