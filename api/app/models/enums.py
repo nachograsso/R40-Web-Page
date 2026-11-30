@@ -1,0 +1,46 @@
+"""Enums del dominio.
+
+Se guardan como VARCHAR + CHECK (no como ENUM nativo de PostgreSQL): agregar un
+valor nuevo es una migración simple que reemplaza el CHECK, sin ALTER TYPE.
+"""
+
+from enum import StrEnum
+
+from sqlalchemy import Enum
+
+
+def enum_type(enum_cls: type[StrEnum], name: str) -> Enum:
+    """Columna VARCHAR que guarda el `.value` del enum, con CHECK `ck_<tabla>_<name>`."""
+    return Enum(
+        enum_cls,
+        name=name,
+        native_enum=False,
+        create_constraint=True,
+        length=30,
+        validate_strings=True,
+        values_callable=lambda members: [member.value for member in members],
+    )
+
+
+class UserRole(StrEnum):
+    CLIENTE = "cliente"
+    ADMIN = "admin"
+
+
+class CondicionIva(StrEnum):
+    CONSUMIDOR_FINAL = "consumidor_final"
+    RESPONSABLE_INSCRIPTO = "responsable_inscripto"
+    MONOTRIBUTO = "monotributo"
+    EXENTO = "exento"
+
+
+class CategoryStatus(StrEnum):
+    ACTIVA = "activa"
+    OCULTA = "oculta"
+    PROXIMAMENTE = "proximamente"
+
+
+class ProductStatus(StrEnum):
+    ACTIVO = "activo"
+    OCULTO = "oculto"
+    PROXIMAMENTE = "proximamente"
