@@ -21,6 +21,7 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings, get_settings
 from app.core.db import get_db
 from app.core.security import AUTH_COOKIE, create_access_token
+from app.integrations.email import FakeEmailSender, get_email_sender
 from app.main import create_app
 from app.models import User
 
@@ -79,9 +80,16 @@ def test_settings() -> Settings:
 
 
 @pytest.fixture
-def app(db: Session, test_settings: Settings) -> FastAPI:
+def outbox() -> FakeEmailSender:
+    """Emails "enviados" durante el test."""
+    return FakeEmailSender()
+
+
+@pytest.fixture
+def app(db: Session, test_settings: Settings, outbox: FakeEmailSender) -> FastAPI:
     """App con get_db apuntando a la sesión del test (se le pueden sumar rutas de prueba)."""
     app = create_app(test_settings)
+    app.dependency_overrides[get_email_sender] = lambda: outbox
 
     def _override_get_db() -> Iterator[Session]:
         yield db

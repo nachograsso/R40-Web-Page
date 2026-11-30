@@ -30,6 +30,19 @@ class LoginIn(BaseModel):
     password: Annotated[str, Field(min_length=1, max_length=128)]
 
 
+class ForgotPasswordIn(BaseModel):
+    email: Email
+
+
+class ResetPasswordIn(BaseModel):
+    token: Annotated[str, Field(min_length=1, max_length=200)]
+    password: Password
+
+
+class MessageOut(BaseModel):
+    message: str
+
+
 class UserOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

@@ -12,6 +12,7 @@ from app.models.catalog import Category, Product, ProductImage, ProductVariant
 from app.models.content import FaqItem, Setting, ShippingRate
 from app.models.invoice import Invoice
 from app.models.order import Order, OrderItem
+from app.models.password_reset import PasswordResetToken
 from app.models.payment import Payment
 from app.models.pricing import PriceHistory, Promotion
 from app.models.shipment import Shipment
@@ -30,6 +31,7 @@ __all__ = [
     "Invoice",
     "Order",
     "OrderItem",
+    "PasswordResetToken",
     "Payment",
     "PriceHistory",
     "Product",

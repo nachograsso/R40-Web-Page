@@ -35,6 +35,11 @@ class Settings(BaseSettings):
     # Sesión: JWT firmado (HS256) guardado en una cookie httpOnly.
     jwt_secret: str = DEV_JWT_SECRET
     jwt_expire_minutes: int = 1440
+    password_reset_minutes: int = 60
+
+    # Emails transaccionales (Resend). Sin API key se loguean en la consola.
+    resend_api_key: str | None = None
+    email_from: str = "R40 <no-reply@r40.com.ar>"
 
     # Administrador inicial que crea el seed (si no están, no se crea).
     seed_admin_email: str | None = None

@@ -2,20 +2,30 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Request, Response, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Request, Response, status
 
 from app.core.deps import AppSettings, CurrentUser, DbSession
 from app.core.errors import PermissionDeniedError, UnauthorizedError
 from app.core.rate_limit import LoginRateLimiter, get_login_limiter, login_key
 from app.core.security import clear_auth_cookie, create_access_token, set_auth_cookie
+from app.integrations.email import EmailSender, get_email_sender
 from app.models import User
 from app.models.enums import UserRole
-from app.schemas.auth import LoginIn, RegisterIn, UserOut
+from app.schemas.auth import (
+    ForgotPasswordIn,
+    LoginIn,
+    MessageOut,
+    RegisterIn,
+    ResetPasswordIn,
+    UserOut,
+)
 from app.services import auth as auth_service
+from app.services import password_reset
 
 router = APIRouter(tags=["auth"])
 
 Limiter = Annotated[LoginRateLimiter, Depends(get_login_limiter)]
+Mailer = Annotated[EmailSender, Depends(get_email_sender)]
 
 
 def _login(
@@ -85,3 +95,29 @@ def logout(settings: AppSettings) -> Response:
 @router.get("/auth/me")
 def me(user: CurrentUser) -> UserOut:
     return UserOut.model_validate(user)
+
+
+@router.post("/auth/forgot-password")
+def forgot_password(
+    data: ForgotPasswordIn,
+    background: BackgroundTasks,
+    db: DbSession,
+    settings: AppSettings,
+    mailer: Mailer,
+) -> MessageOut:
+    """Siempre responde lo mismo, para no revelar qué emails tienen cuenta."""
+    result = password_reset.request_reset(db, data.email, settings)
+    if result is not None:
+        user, token = result
+        background.add_task(
+            password_reset.send_reset_email, mailer, user.email, user.first_name, token, settings
+        )
+    return MessageOut(
+        message="Si el email está registrado, te enviamos un link para cambiar la contraseña."
+    )
+
+
+@router.post("/auth/reset-password")
+def reset_password(data: ResetPasswordIn, db: DbSession) -> MessageOut:
+    password_reset.reset_password(db, data.token, data.password)
+    return MessageOut(message="Listo, ya podés iniciar sesión con tu nueva contraseña.")
