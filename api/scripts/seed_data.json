@@ -1,0 +1,215 @@
+{
+  "_source": "Extraído del index.html y las fichas CceXXX.html del sitio anterior (nov 2026).",
+  "initial_stock": 0,
+  "categories": [
+    {
+      "name": "Caballetes centrales",
+      "slug": "caballetes-centrales",
+      "description": "Caballetes centrales de fabricación propia para motos de turismo y aventura.",
+      "status": "activa",
+      "sort_order": 1
+    },
+    {
+      "name": "Ropa y equipaje",
+      "slug": "ropa-y-equipaje",
+      "description": "Indumentaria y equipaje para viajar en moto.",
+      "status": "proximamente",
+      "sort_order": 2
+    }
+  ],
+  "product_category": "caballetes-centrales",
+  "description_template": "Caballete central para {brand} {model}.\n\nEspecificaciones técnicas:\n- Estructura principal: caño ASTM A53 de pared gruesa.\n- Materiales secundarios: SAE 1010 y AISI 304 (acero inoxidable).\n- Terminación: pintura electrostática en polvo horneada, negro semimate.\n- Placas de apoyo al piso de acero inoxidable: no oxidan el piso del garaje.\n- Geometrías 100 % corte láser.\n- Peso: {weight_kg} kg sin embalaje / {weight_packed_kg} kg con embalaje.\n\nSe entrega con packaging identificado, todos los componentes y un manual de instalación detallado.",
+  "settings": {
+    "whatsapp": {
+      "number": "5493492608593",
+      "message": "Hola R40, quiero hacer una consulta."
+    },
+    "contact": {
+      "email": "info@erre40.com.ar",
+      "phone": "3492 608593"
+    },
+    "about_us": {
+      "title": "¿Por qué el nombre R40?",
+      "body": "Porque queremos rendir merecido homenaje a la carretera más larga y espectacular de la Argentina: la mágica Ruta Nacional 40, que a través de más de 5.000 kilómetros por la Cordillera de los Andes ha sido, es y será objetivo de viajes para incontables aventureros motociclistas.\n\nEncarar con tu moto bien equipada y protegida te permitirá vivir una increíble aventura. Llegarás desde Cabo Vírgenes (Santa Cruz) hasta La Quiaca (Jujuy), treparás hasta casi 5.000 metros sobre el nivel del mar, atravesarás 236 puentes, cruzarás 18 importantes ríos, bordearás 13 grandes lagos y salares, llegarás a 20 reservas y parques nacionales, y conectarás 27 pasos cordilleranos. Nosotros nos propusimos ayudarte y viajaremos en tu moto.\n\nEl equipo de trabajo de R40 agradece tu confianza en nuestros productos y que nos permitas viajar con vos."
+    },
+    "bank_transfer": {
+      "bank": null,
+      "holder": null,
+      "cuit": null,
+      "cbu": null,
+      "alias": null
+    },
+    "fiscal": {
+      "condicion_iva": null,
+      "cuit": null,
+      "point_of_sale": null
+    },
+    "pickup": {
+      "enabled": false,
+      "address": null
+    },
+    "low_stock_threshold": 3
+  },
+  "products": [
+    {
+      "sku": "CCE001",
+      "name": "Caballete central Suzuki V-Strom DL650 y DL1000",
+      "slug": "caballete-central-suzuki-v-strom-dl650-y-dl1000",
+      "brand": "Suzuki",
+      "model": "V-Strom DL650 y DL1000",
+      "price": "363700.00",
+      "weight_kg": "3.1",
+      "weight_packed_kg": "3.7"
+    },
+    {
+      "sku": "CCE002",
+      "name": "Caballete central Honda Africa Twin XRV 750 (1993-2000)",
+      "slug": "caballete-central-honda-africa-twin-xrv-750-1993-2000",
+      "brand": "Honda",
+      "model": "Africa Twin XRV 750 (1993-2000)",
+      "price": "300540.00",
+      "weight_kg": "3.6",
+      "weight_packed_kg": "4.3"
+    },
+    {
+      "sku": "CCE004",
+      "name": "Caballete central Honda Transalp XLV 700 (2007-2011)",
+      "slug": "caballete-central-honda-transalp-xlv-700-2007-2011",
+      "brand": "Honda",
+      "model": "Transalp XLV 700 (2007-2011)",
+      "price": "283350.00",
+      "weight_kg": "4.3",
+      "weight_packed_kg": "5.1"
+    },
+    {
+      "sku": "CCE005",
+      "name": "Caballete central Honda Transalp XLV 650 (2000-2006)",
+      "slug": "caballete-central-honda-transalp-xlv-650-2000-2006",
+      "brand": "Honda",
+      "model": "Transalp XLV 650 (2000-2006)",
+      "price": "283350.00",
+      "weight_kg": "4.3",
+      "weight_packed_kg": "5.1"
+    },
+    {
+      "sku": "CCE006",
+      "name": "Caballete central Honda Transalp XLV 600 (1993-1999)",
+      "slug": "caballete-central-honda-transalp-xlv-600-1993-1999",
+      "brand": "Honda",
+      "model": "Transalp XLV 600 (1993-1999)",
+      "price": "283350.00",
+      "weight_kg": "4.3",
+      "weight_packed_kg": "5.1"
+    },
+    {
+      "sku": "CCE006B",
+      "name": "Caballete central Honda Transalp XLV 600 (1989-1992)",
+      "slug": "caballete-central-honda-transalp-xlv-600-1989-1992",
+      "brand": "Honda",
+      "model": "Transalp XLV 600 (1989-1992)",
+      "price": "404500.00",
+      "weight_kg": "4.3",
+      "weight_packed_kg": "5.1"
+    },
+    {
+      "sku": "CCE007",
+      "name": "Caballete central Yamaha TDM 900",
+      "slug": "caballete-central-yamaha-tdm-900",
+      "brand": "Yamaha",
+      "model": "TDM 900",
+      "price": "287160.00",
+      "weight_kg": "2.4",
+      "weight_packed_kg": "3.0"
+    },
+    {
+      "sku": "CCE008",
+      "name": "Caballete central Kawasaki Versys 650 (2007-2015)",
+      "slug": "caballete-central-kawasaki-versys-650-2007-2015",
+      "brand": "Kawasaki",
+      "model": "Versys 650 (2007-2015)",
+      "price": "396770.00",
+      "weight_kg": "2.4",
+      "weight_packed_kg": "3.0"
+    },
+    {
+      "sku": "CCE009",
+      "name": "Caballete central Honda NC 700 / 750",
+      "slug": "caballete-central-honda-nc-700-750",
+      "brand": "Honda",
+      "model": "NC 700 / 750",
+      "price": "295100.00",
+      "weight_kg": "2.4",
+      "weight_packed_kg": "2.9"
+    },
+    {
+      "sku": "CCE010",
+      "name": "Caballete central Honda Crossrunner VFR 800",
+      "slug": "caballete-central-honda-crossrunner-vfr-800",
+      "brand": "Honda",
+      "model": "Crossrunner VFR 800",
+      "price": "277100.00",
+      "weight_kg": "2.1",
+      "weight_packed_kg": "2.9"
+    },
+    {
+      "sku": "CCE012",
+      "name": "Caballete central Kawasaki Versys 650 (2016 en adelante)",
+      "slug": "caballete-central-kawasaki-versys-650-2016-en-adelante",
+      "brand": "Kawasaki",
+      "model": "Versys 650 (2016 en adelante)",
+      "price": "420580.00",
+      "weight_kg": "2.1",
+      "weight_packed_kg": "2.9"
+    },
+    {
+      "sku": "CCE014",
+      "name": "Caballete central KTM 1090 Adventure R",
+      "slug": "caballete-central-ktm-1090-adventure-r",
+      "brand": "KTM",
+      "model": "1090 Adventure R",
+      "price": "306900.00",
+      "weight_kg": "2.1",
+      "weight_packed_kg": "2.9"
+    },
+    {
+      "sku": "CCE015",
+      "name": "Caballete central KTM 1090 Adventure S",
+      "slug": "caballete-central-ktm-1090-adventure-s",
+      "brand": "KTM",
+      "model": "1090 Adventure S",
+      "price": "306900.00",
+      "weight_kg": "2.1",
+      "weight_packed_kg": "2.9"
+    },
+    {
+      "sku": "CCE016",
+      "name": "Caballete central KTM 790 Adventure S",
+      "slug": "caballete-central-ktm-790-adventure-s",
+      "brand": "KTM",
+      "model": "790 Adventure S",
+      "price": "432100.00",
+      "weight_kg": "2.1",
+      "weight_packed_kg": "2.9"
+    },
+    {
+      "sku": "CCE017",
+      "name": "Caballete central KTM 790 Adventure R",
+      "slug": "caballete-central-ktm-790-adventure-r",
+      "brand": "KTM",
+      "model": "790 Adventure R",
+      "price": "432100.00",
+      "weight_kg": "2.1",
+      "weight_packed_kg": "2.9"
+    },
+    {
+      "sku": "CCE018",
+      "name": "Caballete central Husqvarna Norden 901",
+      "slug": "caballete-central-husqvarna-norden-901",
+      "brand": "Husqvarna",
+      "model": "Norden 901",
+      "price": "432100.00",
+      "weight_kg": "2.1",
+      "weight_packed_kg": "2.9"
+    }
+  ]
+}
