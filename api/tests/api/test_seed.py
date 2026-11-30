@@ -1,5 +1,6 @@
 from decimal import Decimal
 
+import pytest
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -71,3 +72,18 @@ def test_no_pisa_datos_editados_por_el_admin(db: Session) -> None:
     db.refresh(variant)
 
     assert (variant.price, variant.stock) == (Decimal("400000.00"), 7)
+
+
+@pytest.mark.parametrize(
+    ("email", "password"),
+    [
+        ("admin@r40.local", "clave-segura-123"),
+        ("no-es-email", "clave-segura-123"),
+        ("a@r40.com.ar", "corta"),
+    ],
+)
+def test_admin_con_datos_invalidos_falla_con_mensaje_claro(
+    db: Session, email: str, password: str
+) -> None:
+    with pytest.raises(ValueError, match="SEED_ADMIN_EMAIL o SEED_ADMIN_PASSWORD"):
+        run_seed(db, load_data(), email, password)
