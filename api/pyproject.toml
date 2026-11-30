@@ -7,7 +7,6 @@ requires-python = ">=3.11"
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-extend-exclude = ["alembic/versions/__pycache__"]
 
 [tool.ruff.lint]
 select = [
@@ -21,6 +20,11 @@ select = [
 ignore = [
     "B008", # FastAPI usa Depends() en los parámetros por defecto
 ]
+
+[tool.ruff.lint.isort]
+# La carpeta alembic/ del proyecto no es el paquete alembic.
+known-first-party = ["app"]
+known-third-party = ["alembic"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["B011"]
