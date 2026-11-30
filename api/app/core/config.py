@@ -29,6 +29,10 @@ class Settings(BaseSettings):
     frontend_url: str = "http://localhost:5173"
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:5173"]
 
+    # Administrador inicial que crea el seed (si no están, no se crea).
+    seed_admin_email: str | None = None
+    seed_admin_password: str | None = None
+
     @field_validator("database_url", "test_database_url")
     @classmethod
     def _normalize_database_url(cls, value: str) -> str:
