@@ -25,3 +25,14 @@ def test_downgrade_y_upgrade_completos(engine: Engine, alembic_config: Config) -
 
     command.upgrade(alembic_config, "head")
     assert expected <= set(inspect(engine).get_table_names())
+
+
+def test_estan_todas_las_tablas_del_modelo(engine: Engine) -> None:
+    expected = {
+        "users", "addresses", "categories", "products", "product_variants",
+        "product_images", "promotions", "price_history", "carts", "cart_items",
+        "orders", "order_items", "payments", "shipments", "invoices",
+        "shipping_rates", "faq_items", "settings", "audit_log",
+    }  # fmt: skip
+
+    assert set(inspect(engine).get_table_names()) - {"alembic_version"} == expected

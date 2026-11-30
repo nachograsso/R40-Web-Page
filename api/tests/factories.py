@@ -6,8 +6,14 @@ from typing import Any, TypeVar
 
 from sqlalchemy.orm import Session
 
-from app.models import Address, Category, Product, ProductVariant, User
-from app.models.enums import CategoryStatus, ProductStatus, UserRole
+from app.models import Address, Category, Order, Product, ProductVariant, User
+from app.models.enums import (
+    CategoryStatus,
+    CondicionIva,
+    ProductStatus,
+    ShippingMethod,
+    UserRole,
+)
 
 _seq = count(1)
 
@@ -74,3 +80,20 @@ def make_variant(
     n = next(_seq)
     data: dict[str, Any] = {"sku": f"SKU-{n:05d}", "price": Decimal(price), "stock": stock}
     return _save(db, ProductVariant(product=product or make_product(db), **(data | kwargs)))
+
+
+def make_order(db: Session, *, total: Decimal | str = "1000.00", **kwargs: Any) -> Order:
+    n = next(_seq)
+    data: dict[str, Any] = {
+        "number": f"R40-{n:06d}",
+        "buyer_first_name": "Comprador",
+        "buyer_last_name": f"Prueba {n}",
+        "buyer_email": f"comprador{n}@test.com",
+        "buyer_phone": "3492000000",
+        "buyer_dni_cuit": "30111222",
+        "buyer_condicion_iva": CondicionIva.CONSUMIDOR_FINAL,
+        "subtotal": Decimal(total),
+        "total": Decimal(total),
+        "shipping_method": ShippingMethod.RETIRO_LOCAL,
+    }
+    return _save(db, Order(**(data | kwargs)))
