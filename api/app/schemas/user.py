@@ -4,8 +4,8 @@ from typing import Annotated, ClassVar, Self
 
 from pydantic import BaseModel, ConfigDict, StringConstraints, model_validator
 
-from app.models.enums import CondicionIva
-from app.schemas.auth import DniCuit, Name, Phone
+from app.models.enums import CondicionIva, UserRole
+from app.schemas.auth import DniCuit, Name, Phone, RegisterIn
 
 Street = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
 StreetNumber = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=10)]
@@ -83,3 +83,17 @@ class AddressOut(BaseModel):
     province: str
     postal_code: str
     is_default: bool
+
+
+class AdminUserCreateIn(RegisterIn):
+    """Alta desde el panel: a diferencia del registro público, puede crear admins."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    role: UserRole = UserRole.CLIENTE
+
+
+class AdminUserUpdateIn(PartialUpdate):
+    required_fields = ("is_active",)
+
+    is_active: bool | None = None

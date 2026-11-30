@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.core.errors import ConflictError, PermissionDeniedError, UnauthorizedError
 from app.core.security import hash_password, verify_password
 from app.models import User
+from app.models.enums import UserRole
 from app.schemas.auth import RegisterIn
 
 INVALID_CREDENTIALS = "Email o contraseña incorrectos"
@@ -23,7 +24,8 @@ def get_user_by_email(db: Session, email: str) -> User | None:
     return db.scalars(select(User).where(User.email == email.strip().lower())).one_or_none()
 
 
-def register(db: Session, data: RegisterIn) -> User:
+def register(db: Session, data: RegisterIn, role: UserRole = UserRole.CLIENTE) -> User:
+    """Registro público (siempre cliente) o alta desde el admin (puede crear admins)."""
     if get_user_by_email(db, data.email) is not None:
         raise ConflictError("Ya existe una cuenta con ese email", code="email_taken")
     user = User(
@@ -34,6 +36,7 @@ def register(db: Session, data: RegisterIn) -> User:
         phone=data.phone,
         dni_cuit=data.dni_cuit,
         condicion_iva=data.condicion_iva,
+        role=role,
     )
     db.add(user)
     try:

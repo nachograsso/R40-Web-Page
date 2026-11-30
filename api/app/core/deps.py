@@ -1,8 +1,9 @@
 """Dependencias de FastAPI reutilizables: sesión del usuario y roles."""
 
+from dataclasses import dataclass
 from typing import Annotated
 
-from fastapi import Cookie, Depends
+from fastapi import Cookie, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
@@ -62,3 +63,23 @@ def require_admin(user: CurrentUser) -> User:
 
 
 AdminUser = Annotated[User, Depends(require_admin)]
+
+
+@dataclass(frozen=True)
+class PageParams:
+    page: int
+    size: int
+
+    @property
+    def offset(self) -> int:
+        return (self.page - 1) * self.size
+
+
+def pagination(
+    page: Annotated[int, Query(ge=1, description="Página (desde 1)")] = 1,
+    size: Annotated[int, Query(ge=1, le=100, description="Ítems por página")] = 20,
+) -> PageParams:
+    return PageParams(page=page, size=size)
+
+
+Pagination = Annotated[PageParams, Depends(pagination)]
