@@ -6,17 +6,23 @@ Importar acá cada módulo de modelos para que `Base.metadata` los registre
 
 from app.models import audit  # noqa: F401  (registra el listener de auditoría)
 from app.models.base import AuditMixin, Base, IdMixin
+from app.models.cart import Cart, CartItem
 from app.models.catalog import Category, Product, ProductImage, ProductVariant
+from app.models.pricing import PriceHistory, Promotion
 from app.models.user import Address, User
 
 __all__ = [
     "Address",
     "AuditMixin",
     "Base",
+    "Cart",
+    "CartItem",
     "Category",
     "IdMixin",
+    "PriceHistory",
     "Product",
     "ProductImage",
     "ProductVariant",
+    "Promotion",
     "User",
 ]

@@ -44,3 +44,19 @@ class ProductStatus(StrEnum):
     ACTIVO = "activo"
     OCULTO = "oculto"
     PROXIMAMENTE = "proximamente"
+
+
+class PromotionType(StrEnum):
+    PERCENTAGE = "percentage"
+    FIXED = "fixed"
+
+
+class PromotionScope(StrEnum):
+    PRODUCT = "product"
+    VARIANT = "variant"
+    CATEGORY = "category"
+
+
+class PriceChangeReason(StrEnum):
+    INDIVIDUAL = "individual"
+    MASIVO = "masivo"
