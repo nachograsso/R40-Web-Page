@@ -99,3 +99,16 @@ class ShipmentStatus(StrEnum):
     PENDIENTE = "pendiente"
     EN_CAMINO = "en_camino"
     ENTREGADO = "entregado"
+
+
+class InvoiceType(StrEnum):
+    COMPROBANTE_INTERNO = "comprobante_interno"
+    A = "A"
+    B = "B"
+    C = "C"
+
+
+class InvoiceStatus(StrEnum):
+    PENDIENTE = "pendiente"
+    EMITIDA = "emitida"
+    RECHAZADA = "rechazada"
