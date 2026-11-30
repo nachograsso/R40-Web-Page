@@ -34,3 +34,8 @@ def test_cors_origins_desde_variable_de_entorno(monkeypatch: pytest.MonkeyPatch)
 def test_docs_solo_fuera_de_produccion(environment: str, enabled: bool) -> None:
     settings = Settings(_env_file=None, environment=environment)
     assert settings.docs_enabled is enabled
+
+
+def test_settings_normaliza_test_database_url() -> None:
+    settings = Settings(_env_file=None, test_database_url="postgres://u:p@localhost:5432/r40_test")
+    assert settings.test_database_url == "postgresql+psycopg://u:p@localhost:5432/r40_test"

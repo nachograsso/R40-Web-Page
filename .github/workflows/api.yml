@@ -1,0 +1,54 @@
+name: API
+
+on:
+  pull_request:
+    paths: ["api/**", ".github/workflows/api.yml"]
+  push:
+    branches: [develop, main]
+    paths: ["api/**", ".github/workflows/api.yml"]
+
+jobs:
+  lint-y-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: r40
+          POSTGRES_PASSWORD: r40
+          POSTGRES_DB: r40_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U r40 -d r40_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    env:
+      ENVIRONMENT: test
+      TEST_DATABASE_URL: postgresql+psycopg://r40:r40@localhost:5432/r40_test
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: api/requirements*.txt
+
+      - name: Instalar dependencias
+        run: pip install -r requirements-dev.txt
+
+      - name: Lint
+        run: ruff check .
+
+      - name: Formato
+        run: ruff format --check .
+
+      - name: Tests
+        run: pytest --cov=app --cov-report=term-missing

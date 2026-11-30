@@ -24,10 +24,12 @@ class Settings(BaseSettings):
 
     environment: Environment = "local"
     database_url: str = "postgresql+psycopg://r40:r40@localhost:5432/r40"
+    # Base que usan los tests de API (se recrea con alembic upgrade head).
+    test_database_url: str = "postgresql+psycopg://r40:r40@localhost:5432/r40_test"
     frontend_url: str = "http://localhost:5173"
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:5173"]
 
-    @field_validator("database_url")
+    @field_validator("database_url", "test_database_url")
     @classmethod
     def _normalize_database_url(cls, value: str) -> str:
         return normalize_database_url(value)
