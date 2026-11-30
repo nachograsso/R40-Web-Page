@@ -341,6 +341,13 @@ Cada commit indica **archivos principales**, **contenido**, **tests** y una **es
 
 **✅ Entregable etapa 2:** clientes y administrador inician sesión; las rutas `/admin/*` devuelven 403 a clientes; la recuperación de contraseña funciona con email real en staging.
 
+> **Notas de implementación (etapa 2):**
+> - **Límite de intentos sin `slowapi`**: `core/rate_limit.py` cuenta los intentos **fallidos** por IP + email (5 por minuto → 429). `slowapi` no puede usar el email del body como clave. Es en memoria: alcanza con una sola instancia en Railway. Para que la IP sea la real detrás del proxy, el commit 54 debe iniciar uvicorn con `--proxy-headers --forwarded-allow-ips="*"`.
+> - **Email sin el paquete `resend`**: `ResendEmailSender` llama a la API con `httpx` (se testea con `respx`). Sin `RESEND_API_KEY` se usa `ConsoleEmailSender`, que muestra el email (y el link de reset) en la consola de uvicorn.
+> - **Paginación adelantada**: `Pagination` (`core/deps.py`), `Page[T]` (`schemas/common.py`) y `paginate`/`contains_pattern` (`services/pagination.py`) ya existen; el commit 18 los reutiliza.
+> - El commit 13 se dividió en "perfil y direcciones" y "gestión de usuarios por el admin". El registro deja la sesión iniciada. Un admin no puede desactivarse a sí mismo.
+> - En los tests: fixtures `app`, `client`, `login_as(user)` y `outbox` (emails enviados) en `tests/conftest.py`.
+
 ---
 
 ### Etapa 3 — Catálogo
