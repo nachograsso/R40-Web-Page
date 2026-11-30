@@ -27,6 +27,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_headers=["*"],
     )
 
+    # Las dependencias que piden Settings usan la misma configuración que la app.
+    app.dependency_overrides[get_settings] = lambda: settings
+
     register_exception_handlers(app)
     app.include_router(health.router)
 

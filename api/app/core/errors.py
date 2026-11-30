@@ -45,6 +45,11 @@ class ConflictError(DomainError):
     code = "conflict"
 
 
+class UnauthorizedError(DomainError):
+    status_code = status.HTTP_401_UNAUTHORIZED
+    code = "unauthorized"
+
+
 class PermissionDeniedError(DomainError):
     status_code = status.HTTP_403_FORBIDDEN
     code = "forbidden"

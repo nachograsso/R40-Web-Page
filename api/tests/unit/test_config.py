@@ -32,7 +32,7 @@ def test_cors_origins_desde_variable_de_entorno(monkeypatch: pytest.MonkeyPatch)
     [("local", True), ("test", True), ("staging", True), ("production", False)],
 )
 def test_docs_solo_fuera_de_produccion(environment: str, enabled: bool) -> None:
-    settings = Settings(_env_file=None, environment=environment)
+    settings = Settings(_env_file=None, environment=environment, jwt_secret="s" * 32)
     assert settings.docs_enabled is enabled
 
 

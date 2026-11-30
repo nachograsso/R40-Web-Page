@@ -6,12 +6,13 @@ Postgres de test (TEST_DATABASE_URL): se migra una vez por sesión con
 revierte al terminar, así quedan aislados aunque hagan commit.
 """
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import pytest
 from alembic import command
 from alembic.config import Config
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.exc import OperationalError
@@ -19,7 +20,9 @@ from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
 from app.core.db import get_db
+from app.core.security import AUTH_COOKIE, create_access_token
 from app.main import create_app
+from app.models import User
 
 API_DIR = Path(__file__).resolve().parents[1]
 
@@ -71,12 +74,34 @@ def db(engine: Engine) -> Iterator[Session]:
 
 
 @pytest.fixture
-def client(db: Session) -> Iterator[TestClient]:
-    app = create_app(Settings(_env_file=None, environment="test"))
+def test_settings() -> Settings:
+    return Settings(_env_file=None, environment="test")
+
+
+@pytest.fixture
+def app(db: Session, test_settings: Settings) -> FastAPI:
+    """App con get_db apuntando a la sesión del test (se le pueden sumar rutas de prueba)."""
+    app = create_app(test_settings)
 
     def _override_get_db() -> Iterator[Session]:
         yield db
 
     app.dependency_overrides[get_db] = _override_get_db
+    return app
+
+
+@pytest.fixture
+def client(app: FastAPI) -> Iterator[TestClient]:
     with TestClient(app) as test_client:
         yield test_client
+
+
+@pytest.fixture
+def login_as(client: TestClient, test_settings: Settings) -> Callable[[User], TestClient]:
+    """Deja al `client` con la sesión iniciada como el usuario dado."""
+
+    def _login(user: User) -> TestClient:
+        client.cookies.set(AUTH_COOKIE, create_access_token(user.id, test_settings))
+        return client
+
+    return _login
