@@ -60,3 +60,42 @@ class PromotionScope(StrEnum):
 class PriceChangeReason(StrEnum):
     INDIVIDUAL = "individual"
     MASIVO = "masivo"
+
+
+class OrderStatus(StrEnum):
+    PENDIENTE_PAGO = "pendiente_pago"
+    PAGADO = "pagado"
+    EN_PREPARACION = "en_preparacion"
+    ENVIADO = "enviado"
+    ENTREGADO = "entregado"
+    CANCELADO = "cancelado"
+
+
+class PaymentMethod(StrEnum):
+    MERCADOPAGO = "mercadopago"
+    TRANSFERENCIA = "transferencia"
+
+
+class PaymentStatus(StrEnum):
+    """Mismos valores que usa Mercado Pago (la transferencia usa pending/approved)."""
+
+    PENDING = "pending"
+    IN_PROCESS = "in_process"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+    CANCELLED = "cancelled"
+    REFUNDED = "refunded"
+    CHARGED_BACK = "charged_back"
+
+
+class ShippingMethod(StrEnum):
+    ANDREANI = "andreani"
+    CORREO_ARGENTINO = "correo_argentino"
+    TARIFA_ZONA = "tarifa_zona"
+    RETIRO_LOCAL = "retiro_local"
+
+
+class ShipmentStatus(StrEnum):
+    PENDIENTE = "pendiente"
+    EN_CAMINO = "en_camino"
+    ENTREGADO = "entregado"
