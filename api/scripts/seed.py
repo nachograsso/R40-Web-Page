@@ -15,6 +15,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
+from pydantic import TypeAdapter, ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -23,6 +24,7 @@ from app.core.db import SessionLocal
 from app.core.security import hash_password
 from app.models import Category, Product, ProductVariant, Setting, User
 from app.models.enums import CategoryStatus, ProductStatus, UserRole
+from app.schemas.auth import Email, Password
 
 DATA_FILE = Path(__file__).with_name("seed_data.json")
 
@@ -98,7 +100,12 @@ def _seed_admin(db: Session, email: str | None, password: str | None, result: Se
     if not email or not password:
         logger.warning("SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD sin definir: no se crea el admin")
         return
-    email = email.strip().lower()
+    # Mismas reglas que el login: un admin con email o clave inválidos no podría entrar.
+    try:
+        email = TypeAdapter(Email).validate_python(email)
+        TypeAdapter(Password).validate_python(password)
+    except ValidationError as exc:
+        raise ValueError(f"SEED_ADMIN_EMAIL o SEED_ADMIN_PASSWORD inválidos: {exc}") from exc
     if db.scalar(select(User.id).where(User.email == email)) is not None:
         return
     db.add(

@@ -3,12 +3,15 @@
 from functools import lru_cache
 from typing import Annotated, Literal
 
-from pydantic import field_validator
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 Environment = Literal["local", "test", "staging", "production"]
 
 _PSYCOPG_PREFIX = "postgresql+psycopg://"
+
+# Solo para local y tests: en staging/producción JWT_SECRET es obligatorio.
+DEV_JWT_SECRET = "dev-secret-no-usar-en-produccion"
 
 
 def normalize_database_url(url: str) -> str:
@@ -29,6 +32,15 @@ class Settings(BaseSettings):
     frontend_url: str = "http://localhost:5173"
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:5173"]
 
+    # Sesión: JWT firmado (HS256) guardado en una cookie httpOnly.
+    jwt_secret: str = DEV_JWT_SECRET
+    jwt_expire_minutes: int = 1440
+    password_reset_minutes: int = 60
+
+    # Emails transaccionales (Resend). Sin API key se loguean en la consola.
+    resend_api_key: str | None = None
+    email_from: str = "R40 <no-reply@r40.com.ar>"
+
     # Administrador inicial que crea el seed (si no están, no se crea).
     seed_admin_email: str | None = None
     seed_admin_password: str | None = None
@@ -44,6 +56,21 @@ class Settings(BaseSettings):
         if isinstance(value, str):
             return [origin.strip() for origin in value.split(",") if origin.strip()]
         return value
+
+    @model_validator(mode="after")
+    def _require_strong_jwt_secret(self) -> "Settings":
+        if self.is_deployed and (self.jwt_secret == DEV_JWT_SECRET or len(self.jwt_secret) < 32):
+            raise ValueError("JWT_SECRET debe definirse con al menos 32 caracteres")
+        return self
+
+    @property
+    def is_deployed(self) -> bool:
+        """Staging o producción (detrás de HTTPS)."""
+        return self.environment in ("staging", "production")
+
+    @property
+    def cookie_secure(self) -> bool:
+        return self.is_deployed
 
     @property
     def docs_enabled(self) -> bool:

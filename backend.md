@@ -301,7 +301,8 @@ Cada commit indica **archivos principales**, **contenido**, **tests** y una **es
 
 > **Notas de implementación (etapa 1):**
 > - Para respetar el límite de 500 líneas con modelo y migración en el mismo commit, las migraciones quedaron en seis: `0001_usuarios`, `0002_catalogo`, `0003_precios_carrito`, `0004_pedidos`, `0005_pagos_envios` y `0006_facturacion_contenido_auditoria`. Son 19 tablas (`carts` y `cart_items` cuentan por separado).
-> - El seed carga los 16 caballetes vigentes del `index.html` con **stock 0** y **sin imágenes**: las fotos del sitio viejo tienen etiquetas desactualizadas y se van a rehacer; el admin las sube desde el panel (commit 19). Los modelos discontinuados (CCE003, CCE011) y CCE019 no se cargan.
+> - El seed carga los 16 caballetes vigentes del `index.html` con **stock 0** y **sin imágenes**. Los modelos discontinuados (CCE003, CCE011) y CCE019 no se cargan.
+> - **Imágenes**: las fotos del sitio viejo tienen etiquetas desactualizadas y R40 va a entregar fotos nuevas. Mientras tanto, **en desarrollo se usan las viejas** (`SitioWeb/images/Cc0XX_*.jpg`): el commit 19 suma un script solo de desarrollo que las sube asociadas por SKU. Cuando lleguen las nuevas se reemplazan desde el panel admin.
 > - `hash_password`/`verify_password` se adelantaron del commit 10 porque el seed crea el admin.
 
 ---
@@ -339,6 +340,13 @@ Cada commit indica **archivos principales**, **contenido**, **tests** y una **es
 - [ ] Login admin, crear admin, desactivar usuario, login de usuario desactivado (403), cliente en ruta admin (403).
 
 **✅ Entregable etapa 2:** clientes y administrador inician sesión; las rutas `/admin/*` devuelven 403 a clientes; la recuperación de contraseña funciona con email real en staging.
+
+> **Notas de implementación (etapa 2):**
+> - **Límite de intentos sin `slowapi`**: `core/rate_limit.py` cuenta los intentos **fallidos** por IP + email (5 por minuto → 429). `slowapi` no puede usar el email del body como clave. Es en memoria: alcanza con una sola instancia en Railway. Para que la IP sea la real detrás del proxy, el commit 54 debe iniciar uvicorn con `--proxy-headers --forwarded-allow-ips="*"`.
+> - **Email sin el paquete `resend`**: `ResendEmailSender` llama a la API con `httpx` (se testea con `respx`). Sin `RESEND_API_KEY` se usa `ConsoleEmailSender`, que muestra el email (y el link de reset) en la consola de uvicorn.
+> - **Paginación adelantada**: `Pagination` (`core/deps.py`), `Page[T]` (`schemas/common.py`) y `paginate`/`contains_pattern` (`services/pagination.py`) ya existen; el commit 18 los reutiliza.
+> - El commit 13 se dividió en "perfil y direcciones" y "gestión de usuarios por el admin". El registro deja la sesión iniciada. Un admin no puede desactivarse a sí mismo.
+> - En los tests: fixtures `app`, `client`, `login_as(user)` y `outbox` (emails enviados) en `tests/conftest.py`.
 
 ---
 

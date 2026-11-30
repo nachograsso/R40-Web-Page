@@ -65,5 +65,7 @@ def test_ruta_inexistente_formato_uniforme() -> None:
 
 
 def test_docs_deshabilitado_en_produccion() -> None:
-    prod = TestClient(create_app(Settings(_env_file=None, environment="production")))
+    prod = TestClient(
+        create_app(Settings(_env_file=None, environment="production", jwt_secret="s" * 32))
+    )
     assert prod.get("/docs").status_code == 404

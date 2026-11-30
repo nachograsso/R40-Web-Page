@@ -5,7 +5,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import Settings, get_settings
 from app.core.errors import register_exception_handlers
-from app.routers import health
+from app.core.rate_limit import LoginRateLimiter
+from app.routers import admin_users, auth, health, users
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -27,8 +28,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_headers=["*"],
     )
 
+    # Las dependencias que piden Settings usan la misma configuración que la app.
+    app.dependency_overrides[get_settings] = lambda: settings
+
     register_exception_handlers(app)
     app.include_router(health.router)
+    app.include_router(auth.router)
+    app.include_router(users.router)
+    app.include_router(admin_users.router)
+
+    app.state.login_limiter = LoginRateLimiter()
 
     return app
 

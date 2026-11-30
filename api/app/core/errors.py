@@ -45,9 +45,19 @@ class ConflictError(DomainError):
     code = "conflict"
 
 
+class UnauthorizedError(DomainError):
+    status_code = status.HTTP_401_UNAUTHORIZED
+    code = "unauthorized"
+
+
 class PermissionDeniedError(DomainError):
     status_code = status.HTTP_403_FORBIDDEN
     code = "forbidden"
+
+
+class TooManyRequestsError(DomainError):
+    status_code = status.HTTP_429_TOO_MANY_REQUESTS
+    code = "too_many_requests"
 
 
 def error_response(status_code: int, code: str, message: str, details: Any = None) -> JSONResponse:
