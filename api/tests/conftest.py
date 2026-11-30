@@ -24,15 +24,17 @@ from app.main import create_app
 API_DIR = Path(__file__).resolve().parents[1]
 
 
-def _run_migrations(url: str) -> None:
+@pytest.fixture(scope="session")
+def alembic_config() -> Config:
+    """Configuración de Alembic apuntando a la base de test."""
     config = Config(str(API_DIR / "alembic.ini"))
     config.set_main_option("script_location", str(API_DIR / "alembic"))
-    config.set_main_option("sqlalchemy.url", url.replace("%", "%%"))
-    command.upgrade(config, "head")
+    config.set_main_option("sqlalchemy.url", get_settings().test_database_url.replace("%", "%%"))
+    return config
 
 
 @pytest.fixture(scope="session")
-def engine() -> Iterator[Engine]:
+def engine(alembic_config: Config) -> Iterator[Engine]:
     url = get_settings().test_database_url
     engine = create_engine(url, pool_pre_ping=True, connect_args={"connect_timeout": 5})
     try:
@@ -45,7 +47,7 @@ def engine() -> Iterator[Engine]:
             f"Levantala con `docker compose up -d db`.\n{exc}",
             pytrace=False,
         )
-    _run_migrations(url)
+    command.upgrade(alembic_config, "head")
     yield engine
     engine.dispose()
 
