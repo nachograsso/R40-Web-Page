@@ -55,6 +55,11 @@ class PermissionDeniedError(DomainError):
     code = "forbidden"
 
 
+class TooManyRequestsError(DomainError):
+    status_code = status.HTTP_429_TOO_MANY_REQUESTS
+    code = "too_many_requests"
+
+
 def error_response(status_code: int, code: str, message: str, details: Any = None) -> JSONResponse:
     return JSONResponse(
         status_code=status_code,

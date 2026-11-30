@@ -5,7 +5,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import Settings, get_settings
 from app.core.errors import register_exception_handlers
-from app.routers import health
+from app.core.rate_limit import LoginRateLimiter
+from app.routers import auth, health
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -32,6 +33,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     register_exception_handlers(app)
     app.include_router(health.router)
+    app.include_router(auth.router)
+
+    app.state.login_limiter = LoginRateLimiter()
 
     return app
 
