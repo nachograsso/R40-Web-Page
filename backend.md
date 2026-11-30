@@ -299,6 +299,11 @@ Cada commit indica **archivos principales**, **contenido**, **tests** y una **es
 
 **✅ Entregable etapa 1:** `alembic upgrade head` crea las 18 tablas; `alembic downgrade base` las elimina sin errores; el seed carga los productos reales.
 
+> **Notas de implementación (etapa 1):**
+> - Para respetar el límite de 500 líneas con modelo y migración en el mismo commit, las migraciones quedaron en seis: `0001_usuarios`, `0002_catalogo`, `0003_precios_carrito`, `0004_pedidos`, `0005_pagos_envios` y `0006_facturacion_contenido_auditoria`. Son 19 tablas (`carts` y `cart_items` cuentan por separado).
+> - El seed carga los 16 caballetes vigentes del `index.html` con **stock 0** y **sin imágenes**: las fotos del sitio viejo tienen etiquetas desactualizadas y se van a rehacer; el admin las sube desde el panel (commit 19). Los modelos discontinuados (CCE003, CCE011) y CCE019 no se cargan.
+> - `hash_password`/`verify_password` se adelantaron del commit 10 porque el seed crea el admin.
+
 ---
 
 ### Etapa 2 — Autenticación y usuarios
@@ -318,7 +323,7 @@ Cada commit indica **archivos principales**, **contenido**, **tests** y una **es
 
 **Commit 12 — `feat: recuperación de contraseña y servicio de email`** (~400 líneas)
 - [ ] `integrations/email.py`: interfaz `EmailSender`, implementación `ResendEmailSender` y `FakeEmailSender` para tests/local; plantillas simples en `app/templates/email/`.
-- [ ] Tabla `password_reset_tokens` (usuario, hash del token, vencimiento, `used_at`) + migración `0004`.
+- [ ] Tabla `password_reset_tokens` (usuario, hash del token, vencimiento, `used_at`) + migración `0007`.
 - [ ] `POST /auth/forgot-password`: genera token aleatorio, guarda **solo su hash**, envía link `FRONTEND_URL/reset-password?token=...` con vencimiento de 1 hora. Siempre responde 200 (no revela si el email existe).
 - [ ] `POST /auth/reset-password`: valida token, vencimiento y que no se haya usado; cambia la contraseña.
 - [ ] Tests: email enviado (FakeEmail), token vencido (con `time-machine`), token reutilizado, token inválido.
@@ -354,7 +359,8 @@ Cada commit indica **archivos principales**, **contenido**, **tests** y una **es
 **Commit 17 — `feat: ABM de variantes`** (~350 líneas)
 - [ ] `POST/PATCH/DELETE /admin/products/{id}/variants`; SKU único; precio > 0; stock ≥ 0.
 - [ ] Un producto sin variantes explícitas tiene una variante "única" (simplifica carrito y pedidos).
-- [ ] Tests: SKU duplicado (409), precio negativo (422), stock negativo (422).
+- [ ] **Ingreso de stock por lotes**: R40 produce de a 10–15 unidades, así que el admin **suma** unidades al stock existente en lugar de reemplazarlo. `POST /admin/variants/{id}/stock-entries` con `{quantity}` (entero > 0) hace `stock = stock + quantity` en una sola sentencia SQL (sin leer y escribir, para no perder ingresos concurrentes) y registra en `audit_log` el stock anterior, la cantidad ingresada y el resultado. El `PATCH` de la variante no permite editar `stock` directamente; las correcciones (roturas, conteo físico) van por un ajuste explícito con motivo obligatorio.
+- [ ] Tests: SKU duplicado (409), precio negativo (422), stock negativo (422), ingreso de 15 unidades sobre stock 3 → 18, cantidad 0 o negativa (422), el ingreso queda auditado.
 
 **Commit 18 — `feat: listado público de productos con búsqueda y filtros`** (~400 líneas)
 - [ ] `GET /products?page=&size=&q=&category=&min_price=&max_price=&sort=` → `{items, total, page, size, pages}`.
@@ -516,6 +522,7 @@ Cada commit indica **archivos principales**, **contenido**, **tests** y una **es
 - [ ] `integrations/shipping/base.py`: interfaz `ShippingProvider.quote(cp, items) -> list[ShippingOption]`.
 - [ ] `andreani.py` y `correo_ar.py` con `httpx`, activos solo si hay credenciales en el entorno; timeout corto.
 - [ ] `POST /shipping/quote`: `{cp, items}` → opciones de todos los proveedores disponibles; si fallan o no hay credenciales, usa la tabla por zona; siempre agrega retiro en local si aplica.
+- [ ] **Envío gratis por Andreani**: R40 ofrece envío gratis con Andreani (ya no con Correo Argentino). La opción de Andreani se cotiza en $0 para el cliente según la regla configurada en `settings` (condiciones a confirmar con R40 antes de implementar: si aplica siempre o con monto mínimo, y si hay zonas excluidas). El costo real de Andreani igual se guarda en `shipments` para los reportes.
 - [ ] La creación del pedido (commit 29) valida el método elegido y recalcula el costo en la API.
 - [ ] Tests con `respx`: proveedor responde OK, proveedor da timeout → fallback a tabla, sin credenciales → tabla, CP sin zona → 422.
 
