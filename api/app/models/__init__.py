@@ -9,7 +9,9 @@ from app.models.base import AuditMixin, Base, IdMixin
 from app.models.cart import Cart, CartItem
 from app.models.catalog import Category, Product, ProductImage, ProductVariant
 from app.models.order import Order, OrderItem
+from app.models.payment import Payment
 from app.models.pricing import PriceHistory, Promotion
+from app.models.shipment import Shipment
 from app.models.user import Address, User
 
 __all__ = [
@@ -22,10 +24,12 @@ __all__ = [
     "IdMixin",
     "Order",
     "OrderItem",
+    "Payment",
     "PriceHistory",
     "Product",
     "ProductImage",
     "ProductVariant",
     "Promotion",
+    "Shipment",
     "User",
 ]

@@ -2,7 +2,7 @@
 
 from datetime import datetime
 from decimal import Decimal
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from sqlalchemy import (
     BigInteger,
@@ -26,6 +26,10 @@ from app.models.enums import (
     enum_type,
 )
 from app.models.user import User
+
+if TYPE_CHECKING:
+    from app.models.payment import Payment
+    from app.models.shipment import Shipment
 
 Money = Numeric(12, 2)
 
@@ -82,6 +86,12 @@ class Order(IdMixin, AuditMixin, Base):
     user: Mapped[User | None] = relationship(foreign_keys=[user_id])
     items: Mapped[list["OrderItem"]] = relationship(
         back_populates="order", cascade="all, delete-orphan", order_by="OrderItem.id"
+    )
+    payments: Mapped[list["Payment"]] = relationship(
+        back_populates="order", cascade="all, delete-orphan", order_by="Payment.id"
+    )
+    shipment: Mapped["Shipment | None"] = relationship(
+        back_populates="order", cascade="all, delete-orphan"
     )
 
 
