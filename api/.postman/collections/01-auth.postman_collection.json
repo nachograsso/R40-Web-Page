@@ -1,0 +1,492 @@
+{
+ "info": {
+  "_postman_id": "d868bae1-2715-4109-a26a-332ce0113b23",
+  "name": "R40 · 01 Auth",
+  "description": "Registro, sesión, perfil, direcciones, recuperación de contraseña y gestión de usuarios. Requiere admin_email y admin_password en el environment (el admin del seed). Correr en orden.",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "item": [
+  {
+   "name": "Cliente",
+   "item": [
+    {
+     "name": "Registro",
+     "event": [
+     {"listen": "prerequest", "script": {"type": "text/javascript", "exec": [
+       "pm.collectionVariables.set(\"reg_email\", `cliente+${Date.now()}@test.com`);"
+     ]}},
+     {"listen": "test", "script": {"type": "text/javascript", "exec": [
+       "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+       "const u = pm.response.json();",
+       "pm.test(\"se ignora role=admin\", () => pm.expect(u.role).to.eql(\"cliente\"));",
+       "pm.test(\"deja la sesión iniciada\", () => pm.expect(pm.cookies.has(\"r40_session\")).to.be.true);",
+       "pm.collectionVariables.set(\"cliente_id\", u.id);"
+     ]}}
+    ],
+     "request": {
+      "method": "POST",
+      "header": [{"key": "Content-Type", "value": "application/json"}],
+      "url": {"raw": "{{base_url}}/auth/register", "host": ["{{base_url}}"], "path": ["auth", "register"]},
+      "body": {"mode": "raw", "raw": "{\"email\": \"{{reg_email}}\", \"password\": \"{{reg_password}}\", \"first_name\": \"Ana\", \"last_name\": \"Prueba\", \"role\": \"admin\"}"}
+     },
+     "response": []
+    },
+    {
+     "name": "Registro con email duplicado",
+     "event": [
+     {"listen": "test", "script": {"type": "text/javascript", "exec": [
+       "pm.test(\"status 409\", () => pm.response.to.have.status(409));",
+       "pm.test(\"error email_taken\", () => pm.expect(pm.response.json().error.code).to.eql(\"email_taken\"));"
+     ]}}
+    ],
+     "request": {
+      "method": "POST",
+      "header": [{"key": "Content-Type", "value": "application/json"}],
+      "url": {"raw": "{{base_url}}/auth/register", "host": ["{{base_url}}"], "path": ["auth", "register"]},
+      "body": {"mode": "raw", "raw": "{\"email\": \"{{reg_email}}\", \"password\": \"{{reg_password}}\", \"first_name\": \"A\", \"last_name\": \"B\"}"}
+     },
+     "response": []
+    },
+    {
+     "name": "Registro con datos inválidos",
+     "event": [
+     {"listen": "test", "script": {"type": "text/javascript", "exec": [
+       "pm.test(\"status 422\", () => pm.response.to.have.status(422));",
+       "pm.test(\"error validation_error\", () => pm.expect(pm.response.json().error.code).to.eql(\"validation_error\"));"
+     ]}}
+    ],
+     "request": {
+      "method": "POST",
+      "header": [{"key": "Content-Type", "value": "application/json"}],
+      "url": {"raw": "{{base_url}}/auth/register", "host": ["{{base_url}}"], "path": ["auth", "register"]},
+      "body": {"mode": "raw", "raw": "{\"email\": \"no-es-email\", \"password\": \"corta\", \"first_name\": \"\", \"last_name\": \"B\"}"}
+     },
+     "response": []
+    },
+    {
+     "name": "Sesión actual",
+     "event": [
+     {"listen": "test", "script": {"type": "text/javascript", "exec": [
+       "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+       "pm.test(\"es el usuario registrado\", () => pm.expect(pm.response.json().email).to.eql(pm.collectionVariables.get(\"reg_email\")));"
+     ]}}
+    ],
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {"raw": "{{base_url}}/auth/me", "host": ["{{base_url}}"], "path": ["auth", "me"]}
+     },
+     "response": []
+    },
+    {
+     "name": "Editar perfil",
+     "event": [
+     {"listen": "test", "script": {"type": "text/javascript", "exec": [
+       "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+       "pm.test(\"CUIT normalizado\", () => pm.expect(pm.response.json().dni_cuit).to.eql(\"20123456786\"));"
+     ]}}
+    ],
+     "request": {
+      "method": "PATCH",
+      "header": [{"key": "Content-Type", "value": "application/json"}],
+      "url": {"raw": "{{base_url}}/users/me", "host": ["{{base_url}}"], "path": ["users", "me"]},
+      "body": {"mode": "raw", "raw": "{\"phone\": \"3492 608593\", \"dni_cuit\": \"20-12345678-6\", \"condicion_iva\": \"monotributo\"}"}
+     },
+     "response": []
+    },
+    {
+     "name": "Editar perfil: no se cambia el email",
+     "event": [
+     {"listen": "test", "script": {"type": "text/javascript", "exec": [
+       "pm.test(\"status 422\", () => pm.response.to.have.status(422));"
+     ]}}
+    ],
+     "request": {
+      "method": "PATCH",
+      "header": [{"key": "Content-Type", "value": "application/json"}],
+      "url": {"raw": "{{base_url}}/users/me", "host": ["{{base_url}}"], "path": ["users", "me"]},
+      "body": {"mode": "raw", "raw": "{\"email\": \"otro@test.com\"}"}
+     },
+     "response": []
+    },
+    {
+     "name": "Crear dirección (queda por defecto)",
+     "event": [
+     {"listen": "test", "script": {"type": "text/javascript", "exec": [
+       "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+       "pm.test(\"primera dirección por defecto\", () => pm.expect(pm.response.json().is_default).to.be.true);",
+       "pm.collectionVariables.set(\"address_id\", pm.response.json().id);"
+     ]}}
+    ],
+     "request": {
+      "method": "POST",
+      "header": [{"key": "Content-Type", "value": "application/json"}],
+      "url": {"raw": "{{base_url}}/users/me/addresses", "host": ["{{base_url}}"], "path": ["users", "me", "addresses"]},
+      "body": {"mode": "raw", "raw": "{\"street\": \"Bv. Lehmann\", \"number\": \"450\", \"city\": \"Rafaela\", \"province\": \"Santa Fe\", \"postal_code\": \"S2300ABC\"}"}
+     },
+     "response": []
+    },
+    {
+     "name": "Listar direcciones",
+     "event": [
+     {"listen": "test", "script": {"type": "text/javascript", "exec": [
+       "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+       "pm.test(\"una dirección\", () => pm.expect(pm.response.json()).to.have.length(1));"
+     ]}}
+    ],
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {"raw": "{{base_url}}/users/me/addresses", "host": ["{{base_url}}"], "path": ["users", "me", "addresses"]}
+     },
+     "response": []
+    },
+    {
+     "name": "Editar dirección",
+     "event": [
+     {"listen": "test", "script": {"type": "text/javascript", "exec": [
+       "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+       "pm.test(\"piso actualizado\", () => pm.expect(pm.response.json().floor_apt).to.eql(\"2B\"));"
+     ]}}
+    ],
+     "request": {
+      "method": "PATCH",
+      "header": [{"key": "Content-Type", "value": "application/json"}],
+      "url": {"raw": "{{base_url}}/users/me/addresses/{{address_id}}", "host": ["{{base_url}}"], "path": ["users", "me", "addresses", "{{address_id}}"]},
+      "body": {"mode": "raw", "raw": "{\"floor_apt\": \"2B\"}"}
+     },
+     "response": []
+    },
+    {
+     "name": "Borrar dirección",
+     "event": [
+     {"listen": "test", "script": {"type": "text/javascript", "exec": [
+       "pm.test(\"status 204\", () => pm.response.to.have.status(204));"
+     ]}}
+    ],
+     "request": {
+      "method": "DELETE",
+      "header": [],
+      "url": {"raw": "{{base_url}}/users/me/addresses/{{address_id}}", "host": ["{{base_url}}"], "path": ["users", "me", "addresses", "{{address_id}}"]}
+     },
+     "response": []
+    },
+    {
+     "name": "Cliente en ruta admin",
+     "event": [
+     {"listen": "test", "script": {"type": "text/javascript", "exec": [
+       "pm.test(\"status 403\", () => pm.response.to.have.status(403));"
+     ]}}
+    ],
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {"raw": "{{base_url}}/admin/users", "host": ["{{base_url}}"], "path": ["admin", "users"]}
+     },
+     "response": []
+    },
+    {
+     "name": "Logout",
+     "event": [
+     {"listen": "test", "script": {"type": "text/javascript", "exec": [
+       "pm.test(\"status 204\", () => pm.response.to.have.status(204));"
+     ]}}
+    ],
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": {"raw": "{{base_url}}/auth/logout", "host": ["{{base_url}}"], "path": ["auth", "logout"]}
+     },
+     "response": []
+    },
+    {
+     "name": "Sesión actual sin cookie",
+     "event": [
+     {"listen": "test", "script": {"type": "text/javascript", "exec": [
+       "pm.test(\"status 401\", () => pm.response.to.have.status(401));"
+     ]}}
+    ],
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {"raw": "{{base_url}}/auth/me", "host": ["{{base_url}}"], "path": ["auth", "me"]}
+     },
+     "response": []
+    },
+    {
+     "name": "Login con contraseña incorrecta",
+     "event": [
+     {"listen": "test", "script": {"type": "text/javascript", "exec": [
+       "pm.test(\"status 401\", () => pm.response.to.have.status(401));",
+       "pm.test(\"mensaje genérico\", () => pm.expect(pm.response.json().error.message).to.eql(\"Email o contraseña incorrectos\"));"
+     ]}}
+    ],
+     "request": {
+      "method": "POST",
+      "header": [{"key": "Content-Type", "value": "application/json"}],
+      "url": {"raw": "{{base_url}}/auth/login", "host": ["{{base_url}}"], "path": ["auth", "login"]},
+      "body": {"mode": "raw", "raw": "{\"email\": \"{{reg_email}}\", \"password\": \"incorrecta\"}"}
+     },
+     "response": []
+    },
+    {
+     "name": "Login",
+     "event": [
+     {"listen": "test", "script": {"type": "text/javascript", "exec": [
+       "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+       "pm.test(\"cookie de sesión\", () => pm.expect(pm.cookies.has(\"r40_session\")).to.be.true);"
+     ]}}
+    ],
+     "request": {
+      "method": "POST",
+      "header": [{"key": "Content-Type", "value": "application/json"}],
+      "url": {"raw": "{{base_url}}/auth/login", "host": ["{{base_url}}"], "path": ["auth", "login"]},
+      "body": {"mode": "raw", "raw": "{\"email\": \"{{reg_email}}\", \"password\": \"{{reg_password}}\"}"}
+     },
+     "response": []
+    },
+    {
+     "name": "Olvidé mi contraseña",
+     "event": [
+     {"listen": "test", "script": {"type": "text/javascript", "exec": [
+       "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+     ]}}
+    ],
+     "request": {
+      "method": "POST",
+      "header": [{"key": "Content-Type", "value": "application/json"}],
+      "url": {"raw": "{{base_url}}/auth/forgot-password", "host": ["{{base_url}}"], "path": ["auth", "forgot-password"]},
+      "body": {"mode": "raw", "raw": "{\"email\": \"{{reg_email}}\"}"}
+     },
+     "response": []
+    },
+    {
+     "name": "Reset con token inválido",
+     "event": [
+     {"listen": "test", "script": {"type": "text/javascript", "exec": [
+       "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+       "pm.test(\"error invalid_reset_token\", () => pm.expect(pm.response.json().error.code).to.eql(\"invalid_reset_token\"));"
+     ]}}
+    ],
+     "request": {
+      "method": "POST",
+      "header": [{"key": "Content-Type", "value": "application/json"}],
+      "url": {"raw": "{{base_url}}/auth/reset-password", "host": ["{{base_url}}"], "path": ["auth", "reset-password"]},
+      "body": {"mode": "raw", "raw": "{\"token\": \"token-inventado\", \"password\": \"clave-nueva-456\"}"}
+     },
+     "response": []
+    },
+    {
+     "name": "Reset con el token del email",
+     "event": [
+     {"listen": "test", "script": {"type": "text/javascript", "exec": [
+       "// En local el link aparece en la consola de uvicorn: copiar el token a la variable reset_token (environment o colección).",
+       "if (!pm.variables.get(\"reset_token\")) {",
+       "  pm.test.skip(\"sin reset_token cargado\", () => {});",
+       "} else {",
+       "  pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+       "}"
+     ]}}
+    ],
+     "request": {
+      "method": "POST",
+      "header": [{"key": "Content-Type", "value": "application/json"}],
+      "url": {"raw": "{{base_url}}/auth/reset-password", "host": ["{{base_url}}"], "path": ["auth", "reset-password"]},
+      "body": {"mode": "raw", "raw": "{\"token\": \"{{reset_token}}\", \"password\": \"{{reg_password}}\"}"}
+     },
+     "response": []
+    },
+    {
+     "name": "Logout del cliente",
+     "event": [
+     {"listen": "test", "script": {"type": "text/javascript", "exec": [
+       "pm.test(\"status 204\", () => pm.response.to.have.status(204));"
+     ]}}
+    ],
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": {"raw": "{{base_url}}/auth/logout", "host": ["{{base_url}}"], "path": ["auth", "logout"]}
+     },
+     "response": []
+    }
+   ]
+  },
+  {
+   "name": "Admin",
+   "item": [
+    {
+     "name": "Login admin con un cliente",
+     "event": [
+     {"listen": "test", "script": {"type": "text/javascript", "exec": [
+       "pm.test(\"status 403\", () => pm.response.to.have.status(403));"
+     ]}}
+    ],
+     "request": {
+      "method": "POST",
+      "header": [{"key": "Content-Type", "value": "application/json"}],
+      "url": {"raw": "{{base_url}}/admin/auth/login", "host": ["{{base_url}}"], "path": ["admin", "auth", "login"]},
+      "body": {"mode": "raw", "raw": "{\"email\": \"{{reg_email}}\", \"password\": \"{{reg_password}}\"}"}
+     },
+     "response": []
+    },
+    {
+     "name": "Login admin",
+     "event": [
+     {"listen": "test", "script": {"type": "text/javascript", "exec": [
+       "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+       "pm.test(\"es admin\", () => pm.expect(pm.response.json().role).to.eql(\"admin\"));"
+     ]}}
+    ],
+     "request": {
+      "method": "POST",
+      "header": [{"key": "Content-Type", "value": "application/json"}],
+      "url": {"raw": "{{base_url}}/admin/auth/login", "host": ["{{base_url}}"], "path": ["admin", "auth", "login"]},
+      "body": {"mode": "raw", "raw": "{\"email\": \"{{admin_email}}\", \"password\": \"{{admin_password}}\"}"}
+     },
+     "response": []
+    },
+    {
+     "name": "Crear admin",
+     "event": [
+     {"listen": "prerequest", "script": {"type": "text/javascript", "exec": [
+       "pm.collectionVariables.set(\"new_admin_email\", `admin+${Date.now()}@test.com`);"
+     ]}},
+     {"listen": "test", "script": {"type": "text/javascript", "exec": [
+       "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+       "pm.test(\"rol admin\", () => pm.expect(pm.response.json().role).to.eql(\"admin\"));"
+     ]}}
+    ],
+     "request": {
+      "method": "POST",
+      "header": [{"key": "Content-Type", "value": "application/json"}],
+      "url": {"raw": "{{base_url}}/admin/users", "host": ["{{base_url}}"], "path": ["admin", "users"]},
+      "body": {"mode": "raw", "raw": "{\"email\": \"{{new_admin_email}}\", \"password\": \"{{reg_password}}\", \"first_name\": \"Encargado\", \"last_name\": \"Tienda\", \"role\": \"admin\"}"}
+     },
+     "response": []
+    },
+    {
+     "name": "Listar admins",
+     "event": [
+     {"listen": "test", "script": {"type": "text/javascript", "exec": [
+       "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+       "pm.test(\"paginado\", () => pm.expect(pm.response.json()).to.include.keys(\"items\", \"total\", \"pages\"));"
+     ]}}
+    ],
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {"raw": "{{base_url}}/admin/users?role=admin&page=1&size=20", "host": ["{{base_url}}"], "path": ["admin", "users"], "query": [{"key": "role", "value": "admin"}, {"key": "page", "value": "1"}, {"key": "size", "value": "20"}]}
+     },
+     "response": []
+    },
+    {
+     "name": "Desactivar al cliente",
+     "event": [
+     {"listen": "test", "script": {"type": "text/javascript", "exec": [
+       "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+       "pm.test(\"desactivado\", () => pm.expect(pm.response.json().is_active).to.be.false);"
+     ]}}
+    ],
+     "request": {
+      "method": "PATCH",
+      "header": [{"key": "Content-Type", "value": "application/json"}],
+      "url": {"raw": "{{base_url}}/admin/users/{{cliente_id}}", "host": ["{{base_url}}"], "path": ["admin", "users", "{{cliente_id}}"]},
+      "body": {"mode": "raw", "raw": "{\"is_active\": false}"}
+     },
+     "response": []
+    },
+    {
+     "name": "Logout admin",
+     "event": [
+     {"listen": "test", "script": {"type": "text/javascript", "exec": [
+       "pm.test(\"status 204\", () => pm.response.to.have.status(204));"
+     ]}}
+    ],
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": {"raw": "{{base_url}}/auth/logout", "host": ["{{base_url}}"], "path": ["auth", "logout"]}
+     },
+     "response": []
+    },
+    {
+     "name": "Login de usuario desactivado",
+     "event": [
+     {"listen": "test", "script": {"type": "text/javascript", "exec": [
+       "pm.test(\"status 403\", () => pm.response.to.have.status(403));",
+       "pm.test(\"error user_inactive\", () => pm.expect(pm.response.json().error.code).to.eql(\"user_inactive\"));"
+     ]}}
+    ],
+     "request": {
+      "method": "POST",
+      "header": [{"key": "Content-Type", "value": "application/json"}],
+      "url": {"raw": "{{base_url}}/auth/login", "host": ["{{base_url}}"], "path": ["auth", "login"]},
+      "body": {"mode": "raw", "raw": "{\"email\": \"{{reg_email}}\", \"password\": \"{{reg_password}}\"}"}
+     },
+     "response": []
+    },
+    {
+     "name": "Sexto intento fallido (429)",
+     "event": [
+     {"listen": "prerequest", "script": {"type": "text/javascript", "exec": [
+       "// Hace 5 intentos fallidos con un email nuevo; este es el sexto.",
+       "const email = `bloqueo+${Date.now()}@test.com`;",
+       "pm.collectionVariables.set(\"blocked_email\", email);",
+       "const attempt = (n) => {",
+       "  if (n === 0) return;",
+       "  pm.sendRequest({",
+       "    url: pm.environment.get(\"base_url\") + \"/auth/login\", method: \"POST\",",
+       "    header: {\"Content-Type\": \"application/json\"},",
+       "    body: {mode: \"raw\", raw: JSON.stringify({email, password: \"incorrecta\"})},",
+       "  }, () => attempt(n - 1));",
+       "};",
+       "attempt(5);"
+     ]}},
+     {"listen": "test", "script": {"type": "text/javascript", "exec": [
+       "pm.test(\"status 429\", () => pm.response.to.have.status(429));",
+       "pm.test(\"error too_many_requests\", () => pm.expect(pm.response.json().error.code).to.eql(\"too_many_requests\"));"
+     ]}}
+    ],
+     "request": {
+      "method": "POST",
+      "header": [{"key": "Content-Type", "value": "application/json"}],
+      "url": {"raw": "{{base_url}}/auth/login", "host": ["{{base_url}}"], "path": ["auth", "login"]},
+      "body": {"mode": "raw", "raw": "{\"email\": \"{{blocked_email}}\", \"password\": \"incorrecta\"}"}
+     },
+     "response": []
+    }
+   ]
+  }
+ ],
+ "variable": [
+  {
+   "key": "reg_password",
+   "value": "clave-segura-123"
+  },
+  {
+   "key": "reg_email",
+   "value": ""
+  },
+  {
+   "key": "cliente_id",
+   "value": ""
+  },
+  {
+   "key": "address_id",
+   "value": ""
+  },
+  {
+   "key": "reset_token",
+   "value": ""
+  },
+  {
+   "key": "new_admin_email",
+   "value": ""
+  },
+  {
+   "key": "blocked_email",
+   "value": ""
+  }
+ ]
+}
